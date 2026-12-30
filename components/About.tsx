@@ -1,6 +1,5 @@
-"use client";
-
 import Image from "next/image";
+import Link from "next/link";
 import { barlowCondensed, barlow } from "@/app/fonts";
 import FinlandMap from "./FinlandMap";
 
@@ -14,7 +13,7 @@ export type AboutContent = {
 };
 
 export default function About({ content }: { content: AboutContent }) {
-  const { headline, lead, body } = content;
+  const { headline, lead, body, imageUrl, ctaLabel, ctaHref } = content;
 
   const listItems = [
     "Betonilattiatyöt, lattiavalut ja pinnoitukset",
@@ -26,13 +25,13 @@ export default function About({ content }: { content: AboutContent }) {
   return (
     <section className="grid grid-cols-1 lg:grid-cols-2 min-h-[80vh]">
       {/* Left: Visual */}
-      <div className="relative overflow-hidden group bg-[var(--black)] min-h-[400px] lg:min-h-full">
+      <div data-motion="media" className="relative overflow-hidden group bg-[var(--black)] min-h-[400px] lg:min-h-full">
         <Image
-          src="/about.png"
-          alt="PSBL:n huoltoauto Pohjois-Suomen talvimaisemassa"
+          src={imageUrl || "/about.png"}
+          alt=""
           fill
           sizes="(min-width: 1024px) 50vw, 100vw"
-          priority
+          unoptimized={/^https?:\/\//.test(imageUrl) && !imageUrl.startsWith("https://cdn.sanity.io/images/")}
           className="object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
         />
 
@@ -63,11 +62,11 @@ export default function About({ content }: { content: AboutContent }) {
             Yritys
           </div>
 
-          <h2 className={`${barlowCondensed.className} font-black text-[clamp(2.5rem,5vw,4.5rem)] uppercase tracking-[2px] leading-[0.95] text-[var(--off-white)]`}>
+          <h2 data-motion="heading" className={`${barlowCondensed.className} font-black text-[clamp(2.5rem,5vw,4.5rem)] uppercase tracking-[2px] leading-[0.95] text-[var(--off-white)]`}>
             {headline || "Ammattitaitoa joka kestää."}
           </h2>
 
-          <div className={`${barlow.className} text-[1.05rem] leading-[1.8] text-[var(--light)] mt-8 max-w-[480px]`}>
+          <div data-motion="detail" className={`${barlow.className} text-[1.05rem] leading-[1.8] text-[var(--light)] mt-8 max-w-[480px]`}>
             <strong className="text-[var(--off-white)] font-semibold">{lead}</strong>
             {" "}
             {body}
@@ -77,6 +76,7 @@ export default function About({ content }: { content: AboutContent }) {
             {listItems.map((item, i) => (
               <div
                 key={i}
+                data-motion="detail"
                 className={`
                   ${barlow.className}
                   flex items-center gap-3
@@ -90,6 +90,11 @@ export default function About({ content }: { content: AboutContent }) {
               </div>
             ))}
           </div>
+          {ctaLabel && ctaHref && (
+            <Link href={ctaHref} className={`${barlowCondensed.className} button-cta button-cta-fill-yellow inline-flex mt-8 px-8 py-4 font-extrabold uppercase tracking-[2px] bg-[var(--yellow)] text-[var(--black)]`}>
+              <span className="button-cta-label">{ctaLabel}</span>
+            </Link>
+          )}
         </div>
       </div>
     </section>

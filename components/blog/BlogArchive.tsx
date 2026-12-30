@@ -11,7 +11,7 @@ import { blogEditingAttribute } from '@/sanity/lib/blogEditing';
 
 function PostCard({ post, featured = false }: { post: BlogPost; featured?: boolean }) {
   const slug = stegaClean(post.slug);
-  return <article className={`blog-card${featured ? ' blog-card-featured' : ''}`}>
+  return <article data-motion="card" className={`blog-card${featured ? ' blog-card-featured' : ''}`}>
     <Link href={`/blogi/${encodeURIComponent(slug)}/`} className="blog-card-link">
       <div className="blog-card-image" data-sanity={blogEditingAttribute(post._id, 'mainImage')}>{post.mainImage?.asset ? <BlogImage value={post.mainImage} cover priority={featured} /> : <div className="blog-image-placeholder" aria-hidden="true"><span>PSBL<span className="blog-dot">.</span></span><small>PINNAN ALTA</small></div>}{featured && <span className="blog-feature-label">Uusin kirjoitus</span>}</div>
       <div className="blog-card-copy">

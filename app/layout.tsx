@@ -6,6 +6,7 @@ import CookieConsent from "@/components/CookieConsent";
 import { SanityLive } from "@/sanity/lib/live";
 import { VisualEditing } from "next-sanity/visual-editing";
 import { draftMode } from "next/headers";
+import SiteMotion from "@/components/SiteMotion";
 
 // ============================================
 // SEO CONFIGURATION
@@ -301,10 +302,11 @@ export default async function RootLayout({
 
         {/* Sivukohtainen sisältö */}
         {children}
+        <SiteMotion />
         <SanityLive />
         {(await draftMode()).isEnabled && <VisualEditing />}
 
-        {/* Cookie consent banner + conditional Plausible analytics */}
+        {/* Cookie consent banner and consent-gated analytics */}
         <CookieConsent />
       </body>
     </html>

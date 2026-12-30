@@ -1,6 +1,8 @@
 import Image from "next/image";
 import type { PortableTextComponents } from "next-sanity";
 import { urlFor } from "@/sanity/lib/image";
+import { safeLink } from '@/lib/blog';
+import { stegaClean } from 'next-sanity';
 
 export const portableTextComponents: PortableTextComponents = {
   types: {
@@ -113,7 +115,8 @@ export const portableTextComponents: PortableTextComponents = {
       <s className="line-through">{children}</s>
     ),
     link: ({ value, children }) => {
-      const href = value?.href || "";
+      const href = safeLink(stegaClean(value?.href), true);
+      if (!href) return <>{children}</>;
       const isExternal = href.startsWith("http");
       return (
         <a

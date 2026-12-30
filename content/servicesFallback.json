@@ -3,31 +3,31 @@
   "services": [
     {
       "title": "Betonilattiatyöt, lattiavalut",
-      "imageUrl": "/images/services/betonilattiat.jpg",
+      "imageUrl": null,
       "ctaLabel": "Lue lisää",
-      "ctaHref": "/palvelut/betonilattiat"
+      "ctaHref": "/palvelut/betonilattiatyot-lattiavalut"
     },
     {
       "title": "Kuivasirotelattiat, MasterTop-lattiat",
-      "imageUrl": "/images/services/kuivasirotelattiat.jpg",
+      "imageUrl": null,
       "ctaLabel": "Lue lisää",
-      "ctaHref": "/palvelut/kuivasirotelattiat"
+      "ctaHref": "/palvelut/kuivasirotelattiat-mastertoplattiat"
     },
     {
       "title": "Lattiapinnoitukset",
-      "imageUrl": "/images/services/lattiapinnoitukset.jpg",
+      "imageUrl": null,
       "ctaLabel": "Lue lisää",
       "ctaHref": "/palvelut/lattiapinnoitukset"
     },
     {
       "title": "Kovabetonointi",
-      "imageUrl": "/images/services/kovabetonointi.jpg",
+      "imageUrl": null,
       "ctaLabel": "Lue lisää",
       "ctaHref": "/palvelut/kovabetonointi"
     },
     {
       "title": "Kiillotettu betonilattia",
-      "imageUrl": "/images/services/kiillotettu-betonilattia.jpg",
+      "imageUrl": null,
       "ctaLabel": "Lue lisää",
       "ctaHref": "/palvelut/kiillotettu-betonilattia"
     }

@@ -1,3 +1,4 @@
+import type { SanityImageSource } from '@sanity/image-url/lib/types/types';
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import { PortableText, type PortableTextBlock } from "next-sanity";
@@ -21,7 +22,7 @@ type ReferenceItem = {
   _key: string;
   caption?: string | null;
   tag?: string | null;
-  image?: any;
+  image?: SanityImageSource;
   videoUrl?: string | null;
 };
 
@@ -32,7 +33,7 @@ type ServicePageData = {
   contentTitle?: string | null;
   contentBody?: PortableTextBlock[]; // <--- Changed from string | null
 
-  sideImage?: any;
+  sideImage?: SanityImageSource;
 
   specsTitle?: string | null;
   specsBody?: PortableTextBlock[]; // <--- Changed from string | null
@@ -187,7 +188,7 @@ export default async function ServicePage({
       />
 
       {/* ── HERO: full-bleed image with overlay text ── */}
-      <section className="relative w-full overflow-hidden pt-[60px]">
+      <section className="motion-page-hero relative w-full overflow-hidden pt-[60px]">
         {sideImageUrl ? (
           <>
             <div className="relative h-[50vh] sm:h-[55vh] md:h-[60vh] min-h-[360px]">
@@ -266,6 +267,7 @@ export default async function ServicePage({
             <div className="flex-1 min-w-0">
               {contentTitle && (
                 <h2
+                  data-motion="heading"
                   className={`${barlowCondensed.className} uppercase text-2xl sm:text-3xl md:text-4xl font-black tracking-[2px] mb-6`}
                 >
                   {contentTitle}
@@ -286,7 +288,7 @@ export default async function ServicePage({
               <aside className="w-full lg:w-[320px] lg:flex-shrink-0 flex flex-col gap-6">
                 {/* Specs card */}
                 {hasSpecs && (
-                  <div className="bg-[var(--panel)] border-l-[3px] border-[var(--yellow)] px-6 py-6">
+                  <div data-motion="card" className="bg-[var(--panel)] border-l-[3px] border-[var(--yellow)] px-6 py-6">
                     {specsTitle && (
                       <h3
                         className={`${barlowCondensed.className} uppercase text-lg sm:text-xl font-black tracking-[2px] mb-3 text-[var(--yellow)]`}
@@ -306,9 +308,10 @@ export default async function ServicePage({
 
                 {/* Coverage card */}
                 {hasCoverage && (
-                  <div className="bg-[var(--yellow)]/10 border-l-[3px] border-[var(--yellow)] px-6 py-6">
+                  <div data-motion="card" className="bg-[var(--yellow)]/10 border-l-[3px] border-[var(--yellow)] px-6 py-6">
                     {coverageTitle && (
                       <h3
+                        data-motion="heading"
                         className={`${barlowCondensed.className} uppercase text-lg sm:text-xl font-black tracking-[2px] mb-3`}
                       >
                         {coverageTitle}

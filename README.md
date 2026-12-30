@@ -2,6 +2,16 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 Blogin kirjoittajan ohjeet ja esikatselun käyttöönotto: [docs/blogi.md](docs/blogi.md).
 
+## Etusivu ja analytiikka
+
+Etusivun heron viesti ja taustavideo sekä yritysosion kuva ja painike
+muokataan Sanityssa. Puuttuvat hero-kentät käyttävät paikallisia oletusarvoja.
+Heron video tukee MP4- ja WebM-tiedostoja; animaatiot huomioivat selaimen
+vähennetyn liikkeen asetuksen.
+
+Plausible ladataan vain, kun kävijä valitsee “Hyväksy kaikki”. Suostumuksen
+peruminen lataa sivun uudelleen, jotta jo käynnistynyt analytiikka pysähtyy.
+
 ## Privacy notice and AI processing
 
 The [contact form](components/ContactForm.tsx) links to the

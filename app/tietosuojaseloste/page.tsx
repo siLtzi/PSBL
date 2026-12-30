@@ -24,7 +24,7 @@ export default function TietosuojaselosteRage() {
   return (
     <main className="bg-[var(--dark)] text-[var(--off-white)] min-h-screen">
       {/* HERO */}
-      <section className="relative w-full overflow-hidden bg-[var(--black)] pt-[60px]">
+      <section className="motion-page-hero relative w-full overflow-hidden bg-[var(--black)] pt-[60px]">
         <div className="py-16 sm:py-20 md:py-24 px-6 md:px-12">
           <div className="max-w-3xl mx-auto">
             <h1

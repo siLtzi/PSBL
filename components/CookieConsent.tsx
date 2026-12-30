@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { usePathname } from 'next/navigation';
@@ -16,6 +16,15 @@ function getStoredConsent(): ConsentValue {
   return null;
 }
 
+function subscribeConsent(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener("consent-changed", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("consent-changed", callback);
+  };
+}
+
 export default function CookieConsent() {
   const pathname = usePathname();
   if (pathname.startsWith('/studio')) return null;
@@ -24,6 +33,7 @@ export default function CookieConsent() {
 
 function SiteCookieConsent() {
   const [visible, setVisible] = useState(false);
+  const consent = useSyncExternalStore(subscribeConsent, getStoredConsent, () => null);
 
   // Check stored consent on mount
   useEffect(() => {
@@ -37,7 +47,13 @@ function SiteCookieConsent() {
 
   // Listen for "reset-cookie-consent" event (from Footer / evästekäytäntö page)
   const handleReset = useCallback(() => {
+    const wasAccepted = getStoredConsent() === "all";
     localStorage.removeItem(CONSENT_KEY);
+    if (wasAccepted) {
+      window.location.reload();
+      return;
+    }
+    window.dispatchEvent(new Event("consent-changed"));
     setVisible(true);
   }, []);
 
@@ -47,19 +63,31 @@ function SiteCookieConsent() {
       window.removeEventListener("reset-cookie-consent", handleReset);
   }, [handleReset]);
 
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === CONSENT_KEY && event.oldValue === "all" && event.newValue !== "all") {
+        window.location.reload();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
   const accept = () => {
     localStorage.setItem(CONSENT_KEY, "all");
+    window.dispatchEvent(new Event("consent-changed"));
     setVisible(false);
   };
 
   const reject = () => {
     localStorage.setItem(CONSENT_KEY, "necessary");
+    window.dispatchEvent(new Event("consent-changed"));
     setVisible(false);
   };
 
   return (
     <>
-      {/* Plausible is cookieless & GDPR-compliant — no consent needed */}
+      {consent === "all" && <>
       <Script
         async
         strategy="afterInteractive"
@@ -68,6 +96,7 @@ function SiteCookieConsent() {
       <Script id="plausible-init" strategy="afterInteractive">
         {`window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init();`}
       </Script>
+      </>}
 
       {/* Cookie Banner */}
       {visible && (

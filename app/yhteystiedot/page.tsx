@@ -139,7 +139,7 @@ export default async function ContactPage({
       />
 
       {/* HERO */}
-      <section className="relative w-full overflow-hidden bg-[var(--black)] pt-[60px]">
+      <section className="motion-page-hero relative w-full overflow-hidden bg-[var(--black)] pt-[60px]">
         {heroImageUrl && (
           <>
             <Image
@@ -193,6 +193,7 @@ export default async function ContactPage({
             {/* LEFT COLUMN: text + billing + MAP */}
             <div className="max-w-xl mx-auto">
               <h2
+                data-motion="heading"
                 className={`
                   ${barlowCondensed.className}
                   text-2xl sm:text-3xl md:text-4xl font-black tracking-tight
@@ -202,6 +203,7 @@ export default async function ContactPage({
               </h2>
 
               <p
+                data-motion="detail"
                 className={`
                   ${barlow.className}
                   mt-4 text-sm sm:text-base text-[var(--light)] leading-relaxed

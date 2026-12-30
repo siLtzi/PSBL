@@ -1,5 +1,3 @@
-"use client";
-
 import { FI01_PATH, FI10_PATH } from "./finlandPaths";
 
 type FinlandMapProps = {

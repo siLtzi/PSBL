@@ -127,7 +127,7 @@ export default async function PalvelutPage() {
       />
 
       {/* HERO SECTION */}
-      <section className="relative pt-[60px] overflow-hidden bg-[var(--black)]">
+      <section className="motion-page-hero relative pt-[60px] overflow-hidden bg-[var(--black)]">
         <div className="py-16 sm:py-20 md:py-24 px-6 md:px-12">
           <div className="max-w-7xl mx-auto">
             <div className={`${barlow.className} text-[0.7rem] font-semibold tracking-[3px] uppercase text-[var(--yellow)] mb-4 flex items-center gap-3`}>

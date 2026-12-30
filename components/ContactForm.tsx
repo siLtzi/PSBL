@@ -171,6 +171,7 @@ export default function ContactForm({ heading, intro }: ContactFormProps) {
   return (
     <div className="lg:pl-6">
       <h2
+        data-motion="heading"
         className={`
           ${barlowCondensed.className}
           text-2xl sm:text-3xl font-black tracking-[2px] uppercase
@@ -180,6 +181,7 @@ export default function ContactForm({ heading, intro }: ContactFormProps) {
       </h2>
 
       <p
+        data-motion="detail"
         className={`
           ${barlow.className}
           mt-2 text-sm sm:text-base text-[var(--light)]
@@ -201,11 +203,12 @@ export default function ContactForm({ heading, intro }: ContactFormProps) {
         <div className="grid gap-4 sm:grid-cols-2">
           {/* NIMI */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
+            <label htmlFor="contact-name" className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
               Nimi*
             </label>
             <input
               type="text"
+              id="contact-name"
               name="name"
               required
               className="w-full border border-[var(--steel)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--off-white)] focus:outline-none focus:ring-2 focus:ring-[var(--yellow)] focus:border-[var(--yellow)]"
@@ -214,11 +217,12 @@ export default function ContactForm({ heading, intro }: ContactFormProps) {
 
           {/* SÄHKÖPOSTI */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
+            <label htmlFor="contact-email" className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
               Sähköpostiosoite*
             </label>
             <input
               type="email"
+              id="contact-email"
               name="email"
               required
               className="w-full border border-[var(--steel)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--off-white)] focus:outline-none focus:ring-2 focus:ring-[var(--yellow)] focus:border-[var(--yellow)]"
@@ -230,11 +234,12 @@ export default function ContactForm({ heading, intro }: ContactFormProps) {
         <div className="grid gap-4 sm:grid-cols-2">
           {/* YRITYS */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
+            <label htmlFor="contact-company" className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
               Yritys
             </label>
             <input
               type="text"
+              id="contact-company"
               name="company"
               className="w-full border border-[var(--steel)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--off-white)] focus:outline-none focus:ring-2 focus:ring-[var(--yellow)] focus:border-[var(--yellow)]"
             />
@@ -242,11 +247,12 @@ export default function ContactForm({ heading, intro }: ContactFormProps) {
 
           {/* PUHELIN */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
+            <label htmlFor="contact-phone" className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
               Puhelin*
             </label>
             <input
               type="tel"
+              id="contact-phone"
               name="phone"
               required
               className="w-full border border-[var(--steel)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--off-white)] focus:outline-none focus:ring-2 focus:ring-[var(--yellow)] focus:border-[var(--yellow)]"
@@ -257,11 +263,12 @@ export default function ContactForm({ heading, intro }: ContactFormProps) {
         {/* THIRD ROW: Area (m²) */}
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
+            <label htmlFor="contact-square-meters" className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
               Neliömäärä (m²)
             </label>
             <input
               type="number"
+              id="contact-square-meters"
               name="squareMeters"
               min={0}
               step="1"
@@ -276,13 +283,14 @@ export default function ContactForm({ heading, intro }: ContactFormProps) {
 
         {/* WORKSITE LOCATION + MAP PICKER */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
+          <label htmlFor="contact-location" className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
             Työmaan osoite tai sijainti*
           </label>
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="text"
+              id="contact-location"
               name="siteLocationText"
               required
               value={siteLocation}
@@ -324,10 +332,11 @@ export default function ContactForm({ heading, intro }: ContactFormProps) {
 
         {/* MESSAGE FIELD */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
+          <label htmlFor="contact-message" className="block text-xs font-semibold uppercase tracking-[0.15em] text-[var(--mid)] mb-1">
             Viestisi*
           </label>
           <textarea
+            id="contact-message"
             name="message"
             rows={6}
             required

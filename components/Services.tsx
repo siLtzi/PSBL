@@ -1,12 +1,10 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { barlowCondensed, barlow } from "@/app/fonts";
 
 export type ServiceItem = {
   title: string;
-  imageUrl: string;
+  imageUrl: string | null;
   ctaHref: string | null;
   hotspot?: { x: number; y: number } | null;
 };
@@ -39,7 +37,7 @@ export default function Services({
               <span className="text-[var(--concrete-gray)]">{"//"}</span>
               Palvelut
             </div>
-            <h2 className={`${barlowCondensed.className} font-black text-[clamp(2.5rem,5vw,4.5rem)] uppercase tracking-[2px] leading-[0.95] text-[var(--off-white)]`}>
+            <h2 data-motion="heading" className={`${barlowCondensed.className} font-black text-[clamp(2.5rem,5vw,4.5rem)] uppercase tracking-[2px] leading-[0.95] text-[var(--off-white)]`}>
               {heading || "Mitä me tehdään."}
             </h2>
           </div>
@@ -63,22 +61,21 @@ export default function Services({
             count === 5 && index >= 3 ? "aspect-square xl:aspect-[16/9]" : "aspect-square";
 
           const inner = (
-            <div className={`relative overflow-hidden ${aspectClass} bg-[var(--black)] cursor-pointer group`}>
-              <Image
+            <div data-motion="service-card" className={`motion-service-card relative overflow-hidden ${aspectClass} bg-[var(--black)] ${service.ctaHref ? "cursor-pointer" : ""} group`}>
+              {service.imageUrl && <Image
                 src={service.imageUrl}
-                alt={service.title}
+                alt=""
                 fill
                 sizes="(min-width: 1280px) 33vw, (min-width: 768px) 50vw, 100vw"
                 quality={75}
-                loading={index < 3 ? "eager" : "lazy"}
-                className="object-cover grayscale-30 brightness-[0.68] contrast-[1.05] transition-all duration-500 group-hover:grayscale-0 group-hover:brightness-[0.78] group-hover:scale-106"
+                className="object-cover grayscale-30 brightness-[0.68] contrast-[1.05] transition-all duration-500 group-hover:grayscale-0 group-hover:brightness-[0.78]"
                 style={service.hotspot ? { objectPosition: `${service.hotspot.x * 100}% ${service.hotspot.y * 100}%` } : undefined}
-              />
+              />}
 
               <div className="absolute inset-0 bg-linear-to-t from-black/72 via-black/26 to-black/8 transition-colors duration-300 group-hover:from-black/58 group-hover:via-black/18 group-hover:to-black/0" />
 
               {/* Hover border */}
-              <div className="absolute inset-0 border-0 border-[var(--yellow)] transition-all duration-300 pointer-events-none z-[3] group-hover:border-2" />
+              <div className="absolute inset-0 border-2 border-[var(--yellow)] opacity-0 transition-opacity duration-500 pointer-events-none z-[3] group-hover:opacity-100" />
 
               {/* Content overlay */}
               <div className="absolute inset-0 flex flex-col justify-between p-6 z-[2]">

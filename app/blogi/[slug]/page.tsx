@@ -49,14 +49,14 @@ export default async function BlogPostPage({ params }: Props) {
   return <main className="blog-page blog-article">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
     <article>
-      <header className="blog-article-header blog-container">
+      <header className="blog-article-header blog-container motion-page-hero">
         <Link className="blog-back" href="/blogi/"><ArrowLeft size={17} aria-hidden="true" /> Kaikki kirjoitukset</Link>
         <div className="blog-eyebrow"><span /> {post.category || 'Blogi'}</div>
         <h1>{post.title || 'Uusi kirjoitus'}</h1>
         {post.excerpt && <p className="blog-lead">{post.excerpt}</p>}
         <div className="blog-byline"><span className="blog-author-mark" aria-hidden="true">P.</span><span>{post.author || 'PSBL'}</span>{clean.publishedAt && <time dateTime={clean.publishedAt}>{formatBlogDate(clean.publishedAt)}</time>}</div>
       </header>
-      {post.mainImage?.asset && <figure className="blog-article-cover blog-container" data-sanity={blogEditingAttribute(post._id, 'mainImage')}><BlogImage value={post.mainImage} priority />{post.mainImage.caption && <figcaption>{post.mainImage.caption}</figcaption>}</figure>}
+      {post.mainImage?.asset && <figure data-motion="media" className="blog-article-cover blog-container" data-sanity={blogEditingAttribute(post._id, 'mainImage')}><BlogImage value={post.mainImage} priority />{post.mainImage.caption && <figcaption>{post.mainImage.caption}</figcaption>}</figure>}
       <div className="blog-reading-column"><div data-sanity={blogEditingAttribute(post._id, 'body')}><BlogBody value={post.body} /></div><div className="blog-article-end"><span className="blog-eyebrow">PSBL / Pinnan alta</span><Link className="blog-button" href="/blogi/">Lisää luettavaa <ArrowRight size={18} aria-hidden="true" /></Link></div></div>
     </article>
   </main>;

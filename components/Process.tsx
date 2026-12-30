@@ -45,7 +45,7 @@ export default function Process() {
           <span className="text-[var(--concrete-gray)]">{"//"}</span>
           Prosessi
         </div>
-        <h2 className={`${barlowCondensed.className} font-black text-[clamp(2.5rem,5vw,4.5rem)] uppercase tracking-[2px] leading-[0.95] text-[var(--off-white)]`}>
+        <h2 data-motion="heading" className={`${barlowCondensed.className} font-black text-[clamp(2.5rem,5vw,4.5rem)] uppercase tracking-[2px] leading-[0.95] text-[var(--off-white)]`}>
           Näin urakka<br />etenee.
         </h2>
       </div>
@@ -56,6 +56,7 @@ export default function Process() {
           return (
             <div
               key={step.num}
+              data-motion="card"
               ref={(el) => { stepRefs.current[i] = el; }}
               className={`
                 p-8 md:p-10

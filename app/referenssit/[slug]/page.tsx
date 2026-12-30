@@ -1,3 +1,5 @@
+import type { ComponentProps } from 'react';
+import type { SanityImageSource } from '@sanity/image-url/lib/types/types';
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PortableText } from "next-sanity";
@@ -20,9 +22,9 @@ type ReferenceDoc = {
   sizeM2?: number | null;
   client?: string | null;
   excerpt?: string | null;
-  body?: any;
-  mainImage?: any;
-  gallery?: any[];
+  body?: ComponentProps<typeof PortableText>['value'];
+  mainImage?: SanityImageSource;
+  gallery?: (SanityImageSource & { _type: string; caption?: string; file?: { asset?: { url?: string } } })[];
 };
 
 // ----- Static params for all reference pages -----
@@ -129,7 +131,7 @@ export default async function ReferencePage({
   // Merge mainImage + gallery into a single media array (images + videos)
   const allMedia = [
     ...(mainImage ? [{ _type: "image" as const, image: mainImage }] : []),
-    ...rawGalleryArr.map((item: any) => {
+    ...rawGalleryArr.map((item) => {
       if (item._type === "videoObject") {
         return { _type: "video" as const, videoUrl: item.file?.asset?.url, caption: item.caption };
       }
@@ -183,7 +185,7 @@ export default async function ReferencePage({
       />
 
       {/* HERO */}
-      <section className="relative w-full bg-[var(--black)] pt-[60px]">
+      <section className="motion-page-hero relative w-full bg-[var(--black)] pt-[60px]">
         <div className="py-16 sm:py-20 md:py-24 px-6 md:px-12">
           <div className="max-w-4xl mx-auto">
             {tag && (
@@ -254,6 +256,7 @@ export default async function ReferencePage({
           {allMedia.length > 0 && (
             <div>
               <h2
+                data-motion="heading"
                 className={`
                   ${barlowCondensed.className} uppercase
                   text-xl sm:text-2xl font-black tracking-[2px] mb-4

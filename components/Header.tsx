@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { barlowCondensed, barlow } from "@/app/fonts";
@@ -21,6 +22,7 @@ function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 80);
@@ -36,11 +38,42 @@ function SiteHeader() {
 
   useEffect(() => {
     if (!isMenuOpen || !menuRef.current) return;
+    const menu = menuRef.current;
+    const trigger = menuButtonRef.current;
+    menu.querySelector<HTMLElement>("a")?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsMenuOpen(false);
+      } else if (event.key === "Tab") {
+        const links = Array.from(menu.querySelectorAll<HTMLElement>("a, button:not([disabled])"));
+        const focusable = trigger ? [trigger, ...links] : links;
+        if (!focusable.length) return;
+        const index = focusable.indexOf(document.activeElement as HTMLElement);
+        if (event.shiftKey && index <= 0) {
+          event.preventDefault();
+          focusable[focusable.length - 1].focus();
+        } else if (!event.shiftKey && (index === -1 || index === focusable.length - 1)) {
+          event.preventDefault();
+          focusable[0].focus();
+        }
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const onResize = () => { if (desktop.matches) setIsMenuOpen(false); };
+    document.addEventListener("keydown", onKeyDown);
+    desktop.addEventListener("change", onResize);
     const ctx = gsap.context(() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       gsap.fromTo(".mobile-menu-bg", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" });
       gsap.fromTo(".mobile-link", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, stagger: 0.06, ease: "back.out(1.4)", delay: 0.05 });
     }, menuRef);
-    return () => ctx.revert();
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      desktop.removeEventListener("change", onResize);
+      ctx.revert();
+      if (trigger?.isConnected) trigger.focus();
+    };
   }, [isMenuOpen]);
 
   const navLinks = [
@@ -67,7 +100,12 @@ function SiteHeader() {
   }, []);
 
   const closeDropdown = useCallback(() => {
+    if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current);
     dropdownTimeout.current = setTimeout(() => setDropdownOpen(false), 150);
+  }, []);
+
+  useEffect(() => () => {
+    if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current);
   }, []);
 
   return (
@@ -91,7 +129,7 @@ function SiteHeader() {
           href="/"
           className="flex items-center gap-3"
         >
-          <img
+          <Image width={120} height={40}
             src="/logo_psbl123.svg"
             alt="PSBL – Pohjois-Suomen Betonilattiat"
             className="h-8 w-auto brightness-0 invert"
@@ -103,15 +141,24 @@ function SiteHeader() {
           {navLinks.map((link) => (
             <li
               key={link.id}
-              className="relative h-full"
+              className="relative h-full flex"
               onMouseEnter={link.hasDropdown ? openDropdown : undefined}
               onMouseLeave={link.hasDropdown ? closeDropdown : undefined}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setDropdownOpen(false);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && dropdownOpen) {
+                  setDropdownOpen(false);
+                  event.currentTarget.querySelector<HTMLButtonElement>("button")?.focus();
+                }
+              }}
             >
               <Link
                 href={link.href}
                 className={`
                   ${barlow.className}
-                  flex items-center h-full px-3 lg:px-6 gap-1.5
+                  motion-nav-link relative flex items-center h-full px-3 lg:px-6 gap-1.5
                   text-[0.7rem] font-semibold tracking-[2px] uppercase
                   text-[var(--mid)] border-l border-[var(--steel)]
                   transition-all duration-200
@@ -119,14 +166,24 @@ function SiteHeader() {
                 `}
               >
                 {link.label}
-                {link.hasDropdown && (
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`} />
-                )}
               </Link>
+              {link.hasDropdown && (
+                <button
+                  type="button"
+                  aria-label="Palveluiden alavalikko"
+                  aria-expanded={dropdownOpen}
+                  aria-controls="services-dropdown"
+                  onClick={() => setDropdownOpen((open) => !open)}
+                  className="px-2 text-[var(--light)] hover:text-[var(--yellow)] focus-visible:outline-2 focus-visible:outline-[var(--yellow)]"
+                >
+                  <ChevronDown aria-hidden="true" className={`w-3.5 h-3.5 transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`} />
+                </button>
+              )}
 
               {/* Palvelut dropdown */}
               {link.hasDropdown && dropdownOpen && (
                 <div
+                  id="services-dropdown"
                   className="absolute top-full left-0 min-w-[260px] bg-[var(--black)] border border-[var(--steel)] border-t-[3px] border-t-[var(--yellow)] shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
                   onMouseEnter={openDropdown}
                   onMouseLeave={closeDropdown}
@@ -180,9 +237,13 @@ function SiteHeader() {
 
         {/* Mobile hamburger */}
         <button
+          ref={menuButtonRef}
+          type="button"
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           className="md:hidden relative z-50 p-2 text-[var(--off-white)] hover:text-[var(--yellow)] transition-colors"
           aria-label={isMenuOpen ? "Sulje valikko" : "Avaa valikko"}
+          aria-expanded={isMenuOpen}
+          aria-controls="mobile-menu"
         >
           {isMenuOpen ? <X className="w-7 h-7" /> : <Menu className="w-7 h-7" />}
         </button>
@@ -190,7 +251,7 @@ function SiteHeader() {
 
       {/* Mobile menu */}
       {isMenuOpen && (
-        <div ref={menuRef} className="fixed inset-0 z-[999] flex justify-center md:hidden">
+        <div id="mobile-menu" ref={menuRef} className="fixed inset-0 z-[999] flex justify-center md:hidden">
           <div className="mobile-menu-bg absolute inset-0 bg-[var(--black)] opacity-0" />
           <div className="relative flex flex-col w-full bg-[var(--black)] border-t-[3px] border-[var(--yellow)] px-6 pt-20 pb-10 overflow-y-auto">
             <nav className={`flex flex-col gap-6 ${barlowCondensed.className}`}>

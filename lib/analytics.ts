@@ -1,12 +1,12 @@
 declare global {
   interface Window {
-    plausible?: (eventName: string, options?: { props?: Record<string, any> }) => void;
+    plausible?: (eventName: string, options?: { props?: Record<string, string | number | boolean | null> }) => void;
   }
 }
 
 export function trackEvent(
   eventName: string,
-  props?: Record<string, any>
+  props?: Record<string, string | number | boolean | null>
 ) {
   if (typeof window === "undefined") return;
   if (typeof window.plausible !== "function") return;

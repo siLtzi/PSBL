@@ -86,7 +86,16 @@ async function readContactRequest(req: Request) {
     if (value !== undefined && value !== null && (typeof value !== "string" || value.length > 20_000)) {
       throw new ContactInputError("Yhteydenoton tekstikentät ovat virheelliset tai liian pitkiä.");
     }
-    body[key] = typeof value === "string" ? value : null;
+    body[key] = typeof value === "string" ? value.trim() : null;
+  }
+  if (!body.name || !body.email || !body.phone || !body.siteLocationText || !body.message) {
+    throw new ContactInputError('Täytä nimi, sähköposti, puhelin, työmaan sijainti ja viesti.');
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email) || body.email.length > 254) {
+    throw new ContactInputError('Tarkista sähköpostiosoite.');
+  }
+  if (body.squareMeters && (!Number.isFinite(Number(body.squareMeters)) || Number(body.squareMeters) < 0)) {
+    throw new ContactInputError('Pinta-alan tulee olla nolla tai positiivinen luku.');
   }
   const coords = fields.coords;
   if (coords != null) {
@@ -121,7 +130,7 @@ export async function POST(req: Request) {
     if (!process.env.RESEND_API_KEY) {
       console.error("RESEND_API_KEY is missing");
       return NextResponse.json(
-        { ok: false, error: "Missing RESEND_API_KEY env var" },
+        { ok: false, error: "Viestin lähetys ei ole käytettävissä. Yritä myöhemmin uudelleen." },
         { status: 500 }
       );
     }
@@ -249,7 +258,7 @@ export async function POST(req: Request) {
     if (result.error) {
       console.error("Resend error:", result.error);
       return NextResponse.json(
-        { ok: false, error: result.error },
+        { ok: false, error: "Viestin lähetys epäonnistui. Yritä hetken päästä uudelleen." },
         { status: 500 }
       );
     }

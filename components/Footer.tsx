@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { barlowCondensed, barlow } from "@/app/fonts";
+import Image from "next/image";
+import { barlow } from "@/app/fonts";
 import CookieSettingsButton from "@/components/CookieSettingsButton";
 import {
   DIGIPAJA_LOGO_VIEWBOX,
@@ -27,9 +28,9 @@ export default function Footer() {
       <div className="px-6 md:px-12 py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand column */}
-          <div>
+          <div data-motion="detail">
             <div className="flex items-center gap-3 mb-5">
-              <img
+              <Image width={120} height={40}
                 src="/logo_psbl123.svg"
                 alt="PSBL – Pohjois-Suomen Betonilattiat"
                 className="h-8 w-auto brightness-0 invert"
@@ -56,7 +57,7 @@ export default function Footer() {
           </div>
 
           {/* Services col 1 */}
-          <div>
+          <div data-motion="detail">
             <h4 className={`${barlow.className} text-[0.6rem] font-semibold tracking-[3px] uppercase text-[var(--yellow)] mb-5`}>
               Palvelut
             </h4>
@@ -76,7 +77,7 @@ export default function Footer() {
           </div>
 
           {/* Services col 2 */}
-          <div>
+          <div data-motion="detail">
             <h4 className={`${barlow.className} text-[0.6rem] font-semibold tracking-[3px] uppercase text-[var(--yellow)] mb-5`}>
               Lisäpalvelut
             </h4>
@@ -96,7 +97,7 @@ export default function Footer() {
           </div>
 
           {/* Contact */}
-          <div>
+          <div data-motion="detail">
             <h4 className={`${barlow.className} text-[0.6rem] font-semibold tracking-[3px] uppercase text-[var(--yellow)] mb-5`}>
               Yhteystiedot
             </h4>

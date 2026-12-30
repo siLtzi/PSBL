@@ -16,7 +16,7 @@ export default async function BlogPage() {
   const posts = postsResult.data as BlogPost[];
   const settings = settingsResult.data as { title?: string; description?: string } | null;
   return <main className="blog-page">
-    <section className="blog-hero"><div className="blog-container">
+    <section className="blog-hero motion-page-hero"><div className="blog-container">
       <div className="blog-eyebrow"><span /> PSBL / Blogi</div>
       <div className="blog-hero-grid"><h1>{settings?.title || 'Pinnan alta.'}</h1><p>{settings?.description || 'Tarinoita työmailta, ajatuksia betonista ja kuulumisia pohjoisesta. Tätä on arki kestävien lattioiden takana.'}</p></div>
       <div className="blog-hero-foot"><span>TYÖMAAT · IHMISET · OSAAMINEN</span><span>POHJOISESTA. OMALLA OTTEELLA.</span></div>

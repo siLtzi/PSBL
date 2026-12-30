@@ -95,7 +95,7 @@ export default async function ReferencesPage() {
       />
 
       {/* HERO */}
-      <section className="relative w-full overflow-hidden bg-[var(--black)] pt-[60px]">
+      <section className="motion-page-hero relative w-full overflow-hidden bg-[var(--black)] pt-[60px]">
         <div className="py-16 sm:py-20 md:py-24 px-6 md:px-12">
           <div className="max-w-7xl mx-auto">
             <div className={`${barlow.className} text-[0.7rem] font-semibold tracking-[3px] uppercase text-[var(--yellow)] mb-4 flex items-center gap-3`}>
@@ -143,6 +143,7 @@ export default async function ReferencesPage() {
               {references.map((ref) => (
                 <Link
                   key={ref._id}
+                  data-motion="card"
                   href={`/referenssit/${ref.slug}`}
                   prefetch={false}
                   className="group flex flex-col h-full min-w-0"

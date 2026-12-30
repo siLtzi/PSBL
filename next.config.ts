@@ -37,12 +37,12 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // Cache static assets aggressively (fonts, icons, images in /public)
+        // Public filenames can change between deploys; always revalidate them.
         source: "/(.*)\\.(ico|svg|png|jpg|jpeg|webp|avif|woff|woff2|ttf)",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
+            value: "public, max-age=0, must-revalidate",
           },
         ],
       },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { barlowCondensed, barlow } from "@/app/fonts";
 
 function clean(text: string) {
@@ -36,25 +36,33 @@ export default function Hero({ content }: { content: HeroContent }) {
     secondaryCtaLabel,
     secondaryCtaHref,
     videoUrl,
+    heroMessage,
   } = content;
 
-  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoPlaying, setVideoPlaying] = useState(false);
 
   useEffect(() => {
-    // Add hero-ready on the first RAF so the reveal starts immediately after
-    // initial mount, without a visible pre-animation state.
-    const id = requestAnimationFrame(() => {
-      sectionRef.current?.classList.add("hero-ready");
-    });
-    return () => cancelAnimationFrame(id);
-  }, []);
+    const video = videoRef.current;
+    if (!video) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onMotionChange = () => {
+      if (motion.matches) video.pause();
+    };
+    motion.addEventListener("change", onMotionChange);
+    if (!motion.matches) {
+      video.play().catch(() => {
+        // Autoplay may be blocked by the browser; the play button remains available.
+      });
+    }
+    return () => {
+      motion.removeEventListener("change", onMotionChange);
+      video.pause();
+    };
+  }, [videoUrl]);
 
   return (
-    <section ref={sectionRef} className="relative mt-[60px] h-[calc(100vh-60px)] min-h-[650px] grid grid-cols-1 md:grid-cols-[auto_1fr] overflow-hidden bg-[var(--black)]">
-      <noscript>
-        <style>{`.hero-line-lcp{opacity:1 !important}.hero-line-overlay{display:none !important}`}</style>
-      </noscript>
-
+    <section className="relative mt-[60px] h-[calc(100vh-60px)] min-h-[650px] grid grid-cols-1 md:grid-cols-[auto_1fr] overflow-hidden bg-[var(--black)]">
       {/* ── Left content panel ── */}
       <div className="relative z-[5] flex flex-col justify-end md:justify-center p-6 md:py-16 md:pl-12 md:pr-8 bg-transparent md:bg-[var(--black)]">
         {/* Label */}
@@ -70,36 +78,33 @@ export default function Hero({ content }: { content: HeroContent }) {
           {clean(titleLine1)} {clean(titleLine2)}
         </div>
 
+        {heroMessage && (
+          <p className={`${barlow.className} mb-4 text-sm font-semibold text-[var(--yellow)]`}>
+            {clean(heroMessage)}
+          </p>
+        )}
+
         {/* H1 — per-line reveal */}
         <h1 className={`${barlowCondensed.className} mb-10`}>
           {/* Line 1 */}
           <span className="hero-line-clip block font-black text-[clamp(2.5rem,9vw,8.5rem)] leading-[0.92] uppercase tracking-[2px] text-[var(--off-white)] break-words">
-            <span className="hero-line-lcp">{clean(heroHeadingLine1)}</span>
-            <span aria-hidden="true" className="hero-line-overlay">
-              <span className="hero-line-overlay-inner">{clean(heroHeadingLine1)}</span>
-            </span>
+            <span className="hero-line-inner">{clean(heroHeadingLine1)}</span>
           </span>
           {/* Line 2 (highlighted) */}
           <span className="hero-line-clip block font-black text-[clamp(2.5rem,9vw,8.5rem)] leading-[0.92] uppercase tracking-[2px] text-[var(--off-white)] break-words">
-            <span className="hero-line-lcp">{clean(heroHeadingLine2)}</span>
-            <span aria-hidden="true" className="hero-line-overlay">
-              <span className="hero-line-overlay-inner">
+            <span className="hero-line-inner">
                 <span className="hero-highlight inline-block relative">
                   <span className="hero-highlight-bg" />
                   <span className="hero-highlight-text-base">{clean(heroHeadingLine2)}</span>
                   <span aria-hidden="true" className="hero-highlight-text-overlay">
                     {clean(heroHeadingLine2)}
                   </span>
-                </span>
               </span>
             </span>
           </span>
           {/* Line 3 */}
           <span className="hero-line-clip block font-black text-[clamp(2.5rem,9vw,8.5rem)] leading-[0.92] uppercase tracking-[2px] text-[var(--off-white)] break-words">
-            <span className="hero-line-lcp">{clean(heroHeadingLine3)}</span>
-            <span aria-hidden="true" className="hero-line-overlay">
-              <span className="hero-line-overlay-inner">{clean(heroHeadingLine3)}</span>
-            </span>
+            <span className="hero-line-inner">{clean(heroHeadingLine3)}</span>
           </span>
         </h1>
 
@@ -160,17 +165,35 @@ export default function Hero({ content }: { content: HeroContent }) {
       {/* ── Right image / video panel with diagonal clip ── */}
       <div className="hero-right-clip absolute inset-0 md:relative md:inset-auto overflow-hidden">
         <video
+          ref={videoRef}
           className="w-full h-full object-cover contrast-[1.15] saturate-[0.75] brightness-[0.55] scale-105"
-          autoPlay
           loop
           muted
           playsInline
           preload="metadata"
+          onPlay={() => setVideoPlaying(true)}
+          onPause={() => setVideoPlaying(false)}
           poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800'%3E%3Crect fill='%230d0d0d' width='1200' height='800'/%3E%3C/svg%3E"
         >
-          <source src={videoUrl} type="video/mp4" />
+          <source src={videoUrl} />
         </video>
       </div>
+
+      <button
+        type="button"
+        onClick={() => {
+          const video = videoRef.current;
+          if (!video) return;
+          if (video.paused) {
+            video.play().catch((error) => console.error("Taustavideon toisto epäonnistui:", error));
+          } else {
+            video.pause();
+          }
+        }}
+        className="absolute bottom-4 right-6 z-20 text-xs text-[var(--off-white)] bg-[var(--black)]/80 px-3 py-2 focus-visible:outline-2 focus-visible:outline-[var(--yellow)]"
+      >
+        {videoPlaying ? "Pysäytä taustavideo" : "Toista taustavideo"}
+      </button>
 
       {/* Hazard stripe at bottom */}
       <div className="hazard-stripe absolute bottom-0 left-0 right-0 z-10" />

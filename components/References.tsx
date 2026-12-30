@@ -4,9 +4,11 @@ import { useRef, useState, useCallback, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { barlowCondensed, barlow } from "@/app/fonts";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 export type ReferenceItem = {
   _key?: string;
+  slug?: string;
   imageUrl?: string;
   caption?: string;
   tag?: string;
@@ -26,15 +28,21 @@ export default function References({
 }: {
   content: ReferencesContent;
 }) {
+  if (!content.items?.length) return null;
+  return <ReferenceCarousel content={content} />;
+}
+
+function ReferenceCarousel({ content }: { content: ReferencesContent }) {
   const { heading, items } = content;
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
   const [isInView, setIsInView] = useState(false);
+  const reducedMotion = useReducedMotion();
 
-  if (!items || items.length === 0) return null;
 
   const updateScrollState = useCallback(() => {
     const el = trackRef.current;
@@ -45,6 +53,11 @@ export default function References({
 
   useEffect(() => {
     updateScrollState();
+    const track = trackRef.current;
+    if (!track) return;
+    const observer = new ResizeObserver(updateScrollState);
+    observer.observe(track);
+    return () => observer.disconnect();
   }, [items.length, updateScrollState]);
 
   const scroll = useCallback((dir: "left" | "right") => {
@@ -63,7 +76,7 @@ export default function References({
       const nextLeft = el.scrollLeft + scrollStep;
       el.scrollTo({
         left: Math.min(nextLeft, maxScrollLeft),
-        behavior: "smooth",
+        behavior: reducedMotion ? "auto" : "smooth",
       });
       return;
     }
@@ -76,9 +89,9 @@ export default function References({
     const nextLeft = el.scrollLeft - scrollStep;
     el.scrollTo({
       left: Math.max(nextLeft, 0),
-      behavior: "smooth",
+      behavior: reducedMotion ? "auto" : "smooth",
     });
-  }, []);
+  }, [reducedMotion]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -97,20 +110,25 @@ export default function References({
   }, []);
 
   useEffect(() => {
-    if (items.length < 2 || isAutoplayPaused || !isInView) return;
+    if (items.length < 2 || isAutoplayPaused || isHovered || reducedMotion || !isInView) return;
 
     const intervalId = window.setInterval(() => {
       scroll("right");
     }, 4200);
 
     return () => window.clearInterval(intervalId);
-  }, [isAutoplayPaused, isInView, items.length, scroll]);
+  }, [isAutoplayPaused, isHovered, reducedMotion, isInView, items.length, scroll]);
 
   return (
     <section
       ref={sectionRef}
       className="py-20 border-t-[3px] border-[var(--steel)]"
       id="referenssit"
+      onFocusCapture={(event) => {
+        if (event.target.matches(":focus-visible")) setIsAutoplayPaused(true);
+      }}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
       {/* Section header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-12 gap-4 px-6 md:px-12">
@@ -122,6 +140,7 @@ export default function References({
             Referenssit
           </div>
           <h2
+            data-motion="heading"
             className={`${barlowCondensed.className} font-black text-[clamp(2.5rem,5vw,4.5rem)] uppercase tracking-[2px] leading-[0.95] text-[var(--off-white)]`}
           >
             {heading || "Viimeaikaiset kohteet."}
@@ -133,11 +152,8 @@ export default function References({
           <button
             onClick={() => scroll("left")}
             aria-label="Edellinen"
-            className={`w-11 h-11 flex items-center justify-center border border-[var(--steel)] text-[var(--light)] transition-all duration-300 ${
-              canScrollLeft
-                ? "hover:border-[var(--yellow)] hover:text-[var(--yellow)] cursor-pointer"
-                : "opacity-30 cursor-default"
-            }`}
+            disabled={!canScrollLeft && !canScrollRight}
+            className="w-11 h-11 flex items-center justify-center border border-[var(--steel)] text-[var(--light)] transition-all duration-300 enabled:hover:border-[var(--yellow)] enabled:hover:text-[var(--yellow)] disabled:opacity-30"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -146,16 +162,18 @@ export default function References({
           <button
             onClick={() => scroll("right")}
             aria-label="Seuraava"
-            className={`w-11 h-11 flex items-center justify-center border border-[var(--steel)] text-[var(--light)] transition-all duration-300 ${
-              canScrollRight
-                ? "hover:border-[var(--yellow)] hover:text-[var(--yellow)] cursor-pointer"
-                : "opacity-30 cursor-default"
-            }`}
+            disabled={!canScrollLeft && !canScrollRight}
+            className="w-11 h-11 flex items-center justify-center border border-[var(--steel)] text-[var(--light)] transition-all duration-300 enabled:hover:border-[var(--yellow)] enabled:hover:text-[var(--yellow)] disabled:opacity-30"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
             </svg>
           </button>
+          {!reducedMotion && items.length > 1 && (canScrollLeft || canScrollRight) && (
+            <button type="button" onClick={() => setIsAutoplayPaused((paused) => !paused)} className="text-xs text-[var(--light)] underline underline-offset-2">
+              {isAutoplayPaused ? "Käynnistä automaattinen vieritys" : "Pysäytä automaattinen vieritys"}
+            </button>
+          )}
 
           <Link
             href="/referenssit"
@@ -171,21 +189,21 @@ export default function References({
         <div
           ref={trackRef}
           onScroll={updateScrollState}
-          onMouseEnter={() => setIsAutoplayPaused(true)}
-          onMouseLeave={() => setIsAutoplayPaused(false)}
-          onFocusCapture={() => setIsAutoplayPaused(true)}
-          onBlurCapture={() => setIsAutoplayPaused(false)}
           onTouchStart={() => setIsAutoplayPaused(true)}
-          onTouchEnd={() => setIsAutoplayPaused(false)}
-          onTouchCancel={() => setIsAutoplayPaused(false)}
           className="flex gap-[3px] overflow-x-auto scroll-smooth snap-x snap-mandatory pl-6 md:pl-12 pr-6 md:pr-12 no-scrollbar"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
           {items.map((ref, index) => (
             <article
               key={ref._key ?? `ref-${index}`}
-              className="relative overflow-hidden bg-[var(--black)] group cursor-pointer shrink-0 snap-start w-[85vw] sm:w-[45vw] lg:w-[30vw] xl:w-[22vw] aspect-[3/4]"
+              data-motion="card"
+              className={`relative overflow-hidden bg-[var(--black)] group shrink-0 snap-start w-[85vw] sm:w-[45vw] lg:w-[30vw] xl:w-[22vw] aspect-[3/4] ${ref.slug ? "cursor-pointer" : ""}`}
             >
+              {ref.slug && (
+                <Link href={`/referenssit/${encodeURIComponent(ref.slug)}`} className="absolute inset-0 z-[6] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[var(--yellow)]">
+                  <span className="sr-only">Lue lisää: {ref.caption || "referenssi"}</span>
+                </Link>
+              )}
               {ref.imageUrl ? (
                 <Image
                   src={ref.imageUrl}

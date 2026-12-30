@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Hero, { HeroContent } from "@/components/Hero";
+import Hero from "@/components/Hero";
 import Stats, { StatItem } from "@/components/Stats";
 import Ticker from "@/components/Ticker";
 import About, { AboutContent } from "@/components/About";
@@ -26,6 +26,7 @@ import heroFallback from "@/content/heroFallback.json";
 import aboutFallback from "@/content/aboutFallback.json";
 import servicesFallback from "@/content/servicesFallback.json";
 import referencesFallback from "@/content/referencesFallback.json";
+import { resolveHeroContent, type HeroSettings } from "@/lib/home-content";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://psbl.fi";
 
@@ -239,11 +240,13 @@ export default async function HomePage() {
   ]);
 
   const testimonials = (testimonialsResult.data ?? []) as TestimonialItem[];
-  const heroSettings = heroSettingsResult.data as (Partial<HeroContent> & {
+  const heroSettings = heroSettingsResult.data as (HeroSettings & {
     stats?: StatItem[] | null;
     tickerItems?: string[] | null;
   }) | null;
-  const aboutSettings = aboutSettingsResult.data as Partial<AboutContent> | null;
+  const aboutSettings = aboutSettingsResult.data as {
+    [K in keyof AboutContent]?: AboutContent[K] | null;
+  } | null;
   const servicesSettings = servicesSettingsResult.data as SanityServicesSettings | null;
   const referencesSettings = referencesSettingsResult.data as SanityReferencesSettings | null;
   const featuredRefs = (featuredReferencesResult.data ?? []) as {
@@ -259,14 +262,15 @@ export default async function HomePage() {
     imageUrl?: string | null;
   }[];
 
-  const heroContent: HeroContent = {
-    ...(heroFallback as HeroContent),
-    ...(heroSettings || {}),
-  };
+  const heroContent = resolveHeroContent(heroFallback, heroSettings);
 
   const aboutContent: AboutContent = {
-    ...(aboutFallback as AboutContent),
-    ...(aboutSettings || {}),
+    headline: aboutSettings?.headline ?? aboutFallback.headline,
+    lead: aboutSettings?.lead ?? aboutFallback.lead,
+    body: aboutSettings?.body ?? aboutFallback.body,
+    ctaLabel: aboutSettings?.ctaLabel ?? aboutFallback.ctaLabel,
+    ctaHref: aboutSettings?.ctaHref ?? aboutFallback.ctaHref,
+    imageUrl: aboutSettings?.imageUrl ?? aboutFallback.imageUrl,
   };
 
   const servicesContent: ServicesContent = {
@@ -280,7 +284,7 @@ export default async function HomePage() {
           if (!fb) {
             return {
               title: svc.title ?? "",
-              imageUrl: svc.imageUrl ?? "/images/placeholder.jpg",
+              imageUrl: svc.imageUrl ?? null,
               hotspot: svc.hotspot ?? null,
               ctaHref: svc.ctaHref ?? null,
             };
@@ -304,6 +308,7 @@ export default async function HomePage() {
     if (featuredRefs.length > 0) {
       const items: ReferenceItem[] = featuredRefs.map((ref) => ({
         _key: ref._id,
+        slug: ref.slug || undefined,
         caption: ref.title,
         tag: ref.tag ?? undefined,
         location: ref.location ?? undefined,
@@ -333,7 +338,7 @@ export default async function HomePage() {
               tag: item.tag ?? fbItem?.tag,
               location: item.location ?? fbItem?.location,
               imageUrl:
-                item.imageUrl ?? fbItem?.imageUrl ?? "/images/placeholder.jpg",
+                item.imageUrl ?? fbItem?.imageUrl,
             };
           })
         : fb.items;
